@@ -94,125 +94,147 @@ def command_block(label, command):
 def app_card(url, app_id, file, info, versions):
     release = versions.get("master")
     beta = versions.get("beta")
-    beta_differs = beta and beta != release
-    chips = []
+    meta = []
     if release:
-        chips.append(f'<span class="chip">Release {esc(release)}</span>')
-    if beta_differs:
-        chips.append(f'<span class="chip chip-beta">Beta {esc(beta)}</span>')
+        meta.append(f"Release {esc(release)}")
+    if beta and beta != release:
+        meta.append(f"Beta {esc(beta)}")
+    if info["developer"]:
+        meta.append(f"by {esc(info['developer'])}")
     buttons = []
     if release:
         buttons.append(f'<a class="button" href="{file}.flatpakref">Install</a>')
     if beta:
-        buttons.append(f'<a class="button button-outline" href="{file}-beta.flatpakref">Install beta</a>')
+        buttons.append(f'<a class="button button-light" href="{file}-beta.flatpakref">Install beta</a>')
+    if info["homepage"]:
+        buttons.append(f'<a class="button button-link" href="{esc(info["homepage"])}">About</a>')
     commands = []
     if release:
         commands.append(command_block("Release", f"flatpak install --user {url}{file}.flatpakref"))
     if beta:
         commands.append(command_block("Beta", f"flatpak install --user {url}{file}-beta.flatpakref"))
-    links = []
-    if info["homepage"]:
-        links.append(f'<a href="{esc(info["homepage"])}">About {esc(info["name"])}</a>')
-    developer = f'<p class="developer">by {esc(info["developer"])}</p>' if info["developer"] else ""
     return f"""
       <article class="card app">
-        <div class="app-head">
-          <img class="app-icon" src="icons/{esc(app_id)}.png" alt="" width="72" height="72">
-          <div>
-            <h3>{esc(info['name'])}</h3>
-            {developer}
-            <div class="chips">{''.join(chips)}</div>
-          </div>
+        <div class="app-text">
+          <div class="meta"><span class="pill">Linux app</span>{''.join(f'<span class="meta-item">{m}</span>' for m in meta)}</div>
+          <h3>{esc(info['name'])}</h3>
+          <p class="summary">{esc(info['summary'])}</p>
+          <div class="buttons">{''.join(buttons)}</div>
+          <details>
+            <summary>Install from a terminal</summary>
+            {''.join(commands)}
+            <p class="note">Switch a copy between the release and the beta in the app's Settings, or by installing the other one. App ID <code>{esc(app_id)}</code></p>
+          </details>
         </div>
-        <p class="summary">{esc(info['summary'])}</p>
-        <div class="buttons">{''.join(buttons)}</div>
-        <details>
-          <summary>Install from a terminal</summary>
-          {''.join(commands)}
-          <p class="note">Switch a copy between the release and the beta in the app's Settings, or by installing the other one.</p>
-        </details>
-        <p class="links">{''.join(links)} <span class="app-id">{esc(app_id)}</span></p>
+        <img class="app-icon" src="icons/{esc(app_id)}.png" alt="" width="128" height="128">
       </article>"""
 
 
 STYLE = """
 :root {
-  --bg: #1c1c1d;
-  --card: #212121;
-  --card-raised: #2a2a2d;
-  --divider: #424246;
   --text: #ffffff;
   --text-light: #e4e4f2;
-  --muted: #a9a9b8;
   --theme: #4a11a7;
-  --accent: #b400e0;
+  --hover: #b400e0;
+  --card: rgba(0, 0, 0, 0.08);
+  --card-hover: rgba(0, 0, 0, 0.14);
+  --code: rgba(0, 0, 0, 0.35);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 * { box-sizing: border-box; }
-html { color-scheme: dark; }
+html { color-scheme: light; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text-light);
-  font: 400 16px/1.6 Roboto, system-ui, sans-serif;
+  min-height: 100vh;
+  padding-bottom: 70px;
+  color: var(--text);
+  background: linear-gradient(135deg, rgb(30, 200, 255) 0%, rgb(140, 0, 255) 100%);
+  background-attachment: fixed;
+  font: 400 17px/1.7 "Inter", "Ubuntu", sans-serif;
 }
-a { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
-a:hover { color: var(--accent); }
-.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-header.top { border-bottom: 1px solid var(--divider); }
-header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 500; }
-.brand img { width: 36px; height: 36px; border-radius: 50%; }
+h1, h2, h3 { font-family: "Ubuntu", sans-serif; color: var(--text); }
+a { color: var(--text); }
+a:hover { color: var(--theme); }
+code { font-family: ui-monospace, "Ubuntu Mono", monospace; }
+.container { width: 80vw; max-width: 900px; margin: 0 auto; }
+.navbar { background: linear-gradient(135deg, rgb(10, 200, 255) 0%, rgb(110, 0, 255) 100%); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); position: sticky; top: 0; z-index: 10; }
+.navbar .container { max-width: 1600px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-family: "Ubuntu", sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em; color: var(--text); text-decoration: none; white-space: nowrap; }
+.brand img { width: 36px; height: 36px; }
 .brand:hover { color: var(--text); }
-nav a { color: var(--text-light); text-decoration: none; margin-left: 20px; }
-nav a:hover { color: var(--accent); }
-.hero { padding: 64px 0 40px; background: radial-gradient(1200px 400px at 50% -120px, rgba(74, 17, 167, 0.55), transparent 70%); }
-.hero h1 { font-family: "Roboto Slab", Roboto, serif; font-weight: 300; font-size: 44px; line-height: 1.15; color: var(--text); margin: 0 0 12px; }
-.hero h1 b { font-weight: 500; color: var(--text); }
-.hero p { max-width: 640px; margin: 0; color: var(--text-light); font-size: 18px; }
-h2 { font-family: "Roboto Slab", Roboto, serif; font-weight: 400; color: var(--text); font-size: 24px; margin: 48px 0 16px; padding-left: 14px; border-left: 5px solid var(--theme); }
-.card { background: var(--card); border: 1px solid var(--divider); border-radius: 10px; padding: 24px; }
-.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
-.app-head { display: flex; gap: 16px; align-items: center; }
-.app-icon { width: 72px; height: 72px; border-radius: 16px; background: var(--card-raised); flex: none; }
-.app h3 { margin: 0; color: var(--text); font-size: 20px; font-weight: 500; }
-.developer { margin: 0; color: var(--muted); font-size: 14px; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-.chip { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: rgba(74, 17, 167, 0.35); border: 1px solid var(--theme); color: var(--text); }
-.chip-beta { background: rgba(180, 0, 224, 0.18); border-color: var(--accent); }
-.summary { margin: 16px 0; }
-.buttons { display: flex; gap: 12px; flex-wrap: wrap; }
-.button { display: inline-block; padding: 9px 20px; border-radius: 8px; background: var(--theme); color: var(--text); text-decoration: none; font-weight: 500; border: 1px solid var(--theme); transition: background 0.15s, border-color 0.15s; }
-.button:hover { background: var(--accent); border-color: var(--accent); color: var(--text); }
-.button-outline { background: transparent; border-color: var(--divider); }
-.button-outline:hover { background: transparent; border-color: var(--accent); color: var(--accent); }
-details { margin-top: 16px; border-top: 1px solid var(--divider); padding-top: 12px; }
-summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: var(--text); text-decoration: none; font-weight: 500; padding: 8px 14px; border-radius: 8px; }
+.nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
+.nav a.active { background: rgba(30, 58, 138, 0.55); }
+.hero { display: flex; align-items: center; gap: 40px; padding: 48px 0 16px; }
+.hero-text { flex: 1; }
+.hero h1 { font-size: 2.6rem; font-weight: 700; line-height: 1.2; margin: 0 0 12px; }
+.hero h1 .name { color: var(--theme); }
+.hero p { margin: 0 0 12px; color: var(--text); font-size: 1.15rem; }
+.hero code { background: var(--code); padding: 1px 7px; border-radius: 6px; font-size: 0.95em; }
+.hero-logo { width: 220px; height: 220px; flex: none; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.25)); }
+h2 { font-weight: 300; font-size: 2rem; margin: 40px 0 16px; }
+.card { background: var(--card); border-radius: 14px; padding: 24px 28px; }
+.app { display: flex; gap: 28px; align-items: flex-start; margin-bottom: 20px; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.app:hover { transform: translateY(-3px); box-shadow: var(--shadow); background: var(--card-hover); }
+.app-text { flex: 1; min-width: 0; }
+.app-icon { width: 128px; height: 128px; flex: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25)); }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; font-size: 0.9rem; }
+.meta-item::before { content: "·"; margin: 0 10px; }
+.pill { display: inline-block; font-family: monospace; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; color: #fff; background: var(--theme); padding: 0.35rem 0.7rem; margin-right: 0.35rem; border-radius: 999px; white-space: nowrap; }
+.meta-item:first-of-type::before { content: none; }
+.pill + .meta-item::before { content: none; }
+.app h3 { font-weight: 300; font-size: 1.9rem; margin: 10px 0 4px; line-height: 1.3; }
+.summary { margin: 0 0 18px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.button { display: inline-block; padding: 8px 20px; border-radius: 8px; background: var(--theme); color: #fff; text-decoration: none; font-weight: 600; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.button:hover { color: #fff; background: var(--hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+.button-light { background: rgba(255, 255, 255, 0.18); }
+.button-light:hover { background: rgba(255, 255, 255, 0.28); }
+.button-link { background: transparent; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; padding-left: 8px; padding-right: 8px; }
+.button-link:hover { background: transparent; box-shadow: none; transform: none; color: var(--theme); }
+details { margin-top: 16px; }
+summary { cursor: pointer; font-size: 0.9rem; color: var(--text-light); }
 summary:hover { color: var(--text); }
-.command { display: flex; align-items: center; gap: 10px; background: #2c3237; border-radius: 8px; padding: 8px 8px 8px 12px; margin-top: 10px; }
-.command-label { font-size: 12px; color: var(--muted); flex: none; width: 52px; }
-.command code { flex: 1; font: 13px/1.4 ui-monospace, "Roboto Mono", monospace; color: var(--text); overflow-x: auto; white-space: nowrap; }
-.copy { flex: none; background: transparent; color: var(--text-light); border: 1px solid var(--divider); border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-.copy:hover { border-color: var(--accent); color: var(--accent); }
-.note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-.links { margin: 16px 0 0; font-size: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.app-id { color: var(--muted); font-family: ui-monospace, "Roboto Mono", monospace; font-size: 12px; }
-.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-.steps h3 { margin: 0 0 6px; color: var(--text); font-size: 17px; font-weight: 500; }
-.steps p { margin: 0; font-size: 15px; }
-.steps .command { margin-top: 14px; flex-wrap: wrap; }
-.steps .command code { white-space: normal; word-break: break-all; flex-basis: 100%; order: 2; }
+.command { display: flex; align-items: center; gap: 10px; background: var(--code); border-radius: 8px; padding: 8px 8px 8px 14px; margin-top: 10px; }
+.command-label { font-size: 0.8rem; color: var(--text-light); flex: none; width: 56px; }
+.command code { flex: 1; font-size: 0.82rem; line-height: 1.5; color: #fff; word-break: break-all; }
+.copy { flex: none; background: rgba(255, 255, 255, 0.15); color: #fff; border: 0; border-radius: 6px; padding: 4px 12px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.copy:hover { background: var(--theme); }
+.note { font-size: 0.85rem; color: var(--text-light); margin: 10px 0 0; }
+.note code { font-size: 0.8rem; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.steps h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 500; }
+.steps p { margin: 0; font-size: 0.95rem; }
+.steps .command { flex-wrap: wrap; margin-top: 14px; }
+.steps .command code { flex-basis: 100%; order: 2; }
 .steps .command .command-label { order: 1; flex: 1; width: auto; }
 .steps .command .copy { order: 1; }
-.hero code { font: 15px ui-monospace, "Roboto Mono", monospace; background: #2c3237; padding: 2px 6px; border-radius: 4px; color: var(--text); }
-footer { border-top: 1px solid var(--divider); margin-top: 64px; padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-footer a { color: var(--text-light); }
-.fingerprint { font-family: ui-monospace, "Roboto Mono", monospace; font-size: 12px; word-break: break-all; }
-@media (max-width: 520px) {
-  .hero h1 { font-size: 34px; }
-  .apps { grid-template-columns: 1fr; }
+footer { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 0.8rem; text-align: center; padding: 9px 16px 8px; line-height: 1.6; }
+footer a { color: #fff; }
+footer a:hover { color: var(--theme); }
+.fingerprint { font-family: ui-monospace, "Ubuntu Mono", monospace; word-break: break-all; }
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: dark; }
+  body { background: #1c1c1d; }
+  .card { background: #212529; border: 1px solid rgba(255, 255, 255, 0.05); }
+  .app:hover { background: #262b30; }
+  .hero h1 .name, a:hover, .button-link:hover, footer a:hover { color: var(--hover); }
+}
+@media (max-width: 720px) {
+  .container { width: auto; margin: 0 16px; }
+  .hero { flex-direction: column-reverse; align-items: flex-start; gap: 16px; }
+  .hero-logo { width: 120px; height: 120px; }
+  .hero h1 { font-size: 2rem; }
+  .app { flex-direction: column-reverse; gap: 12px; }
+  .app-icon { width: 88px; height: 88px; }
   .command { flex-wrap: wrap; }
-  .command-label { width: auto; }
+  .command code { flex-basis: 100%; order: 2; }
+  .command-label { flex: 1; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app, .button { transition: none; }
+  .app:hover, .button:hover { transform: none; }
 }
 """
 
@@ -227,12 +249,15 @@ document.querySelectorAll('.copy').forEach(function (button) {
 });
 """
 
+NAV = [("Home", ""), ("Projects", "projects/"), ("Guides", "guides/"), ("Posts", "posts/"), ("Gallery", "gallery/"), ("Links", "links/")]
+
 
 def index_page(url, cards, fingerprint):
     year = date.today().year
     years = "2026" if year == 2026 else f"2026-{year}"
     add = command_block("Add", f"flatpak remote-add --user --if-not-exists {REMOTE} {url}{REMOTE}.flatpakrepo")
     update = command_block("Update", "flatpak update")
+    nav = "".join(f'<a href="{HOMEPAGE}{path}">{name}</a>' for name, path in NAV) + '<a class="active" href="./">Flatpak</a>'
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -244,25 +269,27 @@ def index_page(url, cards, fingerprint):
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@300;400;500;700&display=swap">
   <style>{STYLE}</style>
 </head>
 <body>
-  <header class="top">
-    <div class="wrap">
+  <header class="navbar">
+    <div class="container">
       <a class="brand" href="{HOMEPAGE}"><img src="logo.png" alt="">ProfessorShroom</a>
-      <nav><a href="{HOMEPAGE}">Website</a><a href="https://github.com/ProfessorShroom">GitHub</a></nav>
+      <nav class="nav">{nav}</nav>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="wrap">
-      <h1>Flatpak <b>repository</b></h1>
-      <p>Linux apps by ProfessorShroom, signed and kept up to date. Install one and it updates with the rest of your system, through GNOME Software, Discover or <code>flatpak update</code>.</p>
-    </div>
-  </section>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Linux apps by <span class="name">ProfessorShroom</span></h1>
+        <p>My Flatpak repository. Install an app from here and it stays up to date with the rest of your system, through GNOME Software, Discover or <code>flatpak update</code>.</p>
+        <p>Everything is signed, so Flatpak checks each update came from me before installing it.</p>
+      </div>
+      <img class="hero-logo" src="logo.png" alt="">
+    </section>
 
-  <main class="wrap">
     <h2>Apps</h2>
     <div class="apps">{''.join(cards)}
     </div>
@@ -287,10 +314,7 @@ def index_page(url, cards, fingerprint):
   </main>
 
   <footer>
-    <div class="wrap">
-      <span>Copyright &copy; Charlie Howard {years} All rights reserved &middot; <a href="{HOMEPAGE}">professorshroom.com</a></span>
-      <span>Signing key <span class="fingerprint">{esc(fingerprint)}</span> &middot; <a href="{REMOTE}.flatpakrepo">{REMOTE}.flatpakrepo</a></span>
-    </div>
+    &copy; Copyright {years} Charlie Howard. <a href="{HOMEPAGE}">professorshroom.com</a> &middot; Signing key <span class="fingerprint">{esc(fingerprint)}</span> &middot; <a href="{REMOTE}.flatpakrepo">{REMOTE}.flatpakrepo</a>
   </footer>
   <script>{SCRIPT}</script>
 </body>
