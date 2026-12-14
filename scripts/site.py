@@ -162,7 +162,7 @@ code { font-family: ui-monospace, "Ubuntu Mono", monospace; }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-family: "Ubuntu", sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em; color: var(--text); text-decoration: none; white-space: nowrap; }
 .brand img { width: 36px; height: 36px; }
 .brand:hover { color: var(--text); }
-.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .nav a { color: var(--text); text-decoration: none; font-weight: 500; padding: 8px 14px; border-radius: 8px; }
 .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
 .nav a.active { background: rgba(30, 58, 138, 0.55); }
@@ -214,13 +214,17 @@ footer { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0
 footer a { color: #fff; }
 footer a:hover { color: var(--theme); }
 .fingerprint { font-family: ui-monospace, "Ubuntu Mono", monospace; word-break: break-all; }
-@media (prefers-color-scheme: dark) {
-  html { color-scheme: dark; }
-  body { background: #1c1c1d; }
-  .card { background: #212529; border: 1px solid rgba(255, 255, 255, 0.05); }
-  .app:hover { background: #262b30; }
-  .hero h1 .name, a:hover, .button-link:hover, footer a:hover { color: var(--hover); }
-}
+#colour-mode-toggle { background: transparent; border: 0; color: var(--text); padding: 8px 10px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; }
+#colour-mode-toggle:hover { background: rgba(255, 255, 255, 0.12); }
+#colour-mode-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mode-icon-dark { display: none; }
+html.mode-dark .mode-icon-colour { display: none; }
+html.mode-dark .mode-icon-dark { display: inline; }
+html.mode-dark { color-scheme: dark; }
+html.mode-dark body { background: #1c1c1d; }
+html.mode-dark .card { background: #212529; border: 1px solid rgba(255, 255, 255, 0.05); }
+html.mode-dark .app:hover { background: #262b30; }
+html.mode-dark .hero h1 .name, html.mode-dark a:hover, html.mode-dark .button-link:hover, html.mode-dark footer a:hover { color: var(--hover); }
 @media (max-width: 720px) {
   .container { width: auto; margin: 0 16px; }
   .hero { flex-direction: column-reverse; align-items: flex-start; gap: 16px; }
@@ -237,6 +241,36 @@ footer a:hover { color: var(--theme); }
   .app:hover, .button:hover { transform: none; }
 }
 """
+
+MODE_SCRIPT = """
+(function () {
+  var root = document.documentElement;
+  var key = 'colour-mode';
+  function read() { try { return localStorage.getItem(key) === 'dark' ? 'dark' : 'colour'; } catch (e) { return 'colour'; } }
+  function sync(mode) {
+    var button = document.getElementById('colour-mode-toggle');
+    if (!button) return;
+    var label = mode === 'dark' ? 'Switch to colour mode' : 'Switch to dark mode';
+    button.setAttribute('title', label);
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', mode === 'dark');
+  }
+  function apply(mode) { root.classList.toggle('mode-dark', mode === 'dark'); sync(mode); }
+  apply(read());
+  document.addEventListener('DOMContentLoaded', function () {
+    sync(read());
+    var button = document.getElementById('colour-mode-toggle');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      var next = root.classList.contains('mode-dark') ? 'colour' : 'dark';
+      try { localStorage.setItem(key, next); } catch (e) {}
+      apply(next);
+    });
+  });
+})();
+"""
+
+MODE_BUTTON = """<button id="colour-mode-toggle" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false"><svg class="mode-icon-colour" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><svg class="mode-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><circle cx="8.5" cy="10.5" r="1"/><circle cx="12.5" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></button>"""
 
 SCRIPT = """
 document.querySelectorAll('.copy').forEach(function (button) {
@@ -257,7 +291,7 @@ def index_page(url, cards, fingerprint):
     years = "2026" if year == 2026 else f"2026-{year}"
     add = command_block("Add", f"flatpak remote-add --user --if-not-exists {REMOTE} {url}{REMOTE}.flatpakrepo")
     update = command_block("Update", "flatpak update")
-    nav = "".join(f'<a href="{HOMEPAGE}{path}">{name}</a>' for name, path in NAV) + '<a class="active" href="./">Flatpak</a>'
+    nav = "".join(f'<a href="{HOMEPAGE}{path}">{name}</a>' for name, path in NAV) + '<a class="active" href="./">Flatpak</a>' + MODE_BUTTON
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -271,6 +305,7 @@ def index_page(url, cards, fingerprint):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@300;400;500;700&display=swap">
   <style>{STYLE}</style>
+  <script>{MODE_SCRIPT}</script>
 </head>
 <body>
   <header class="navbar">
