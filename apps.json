@@ -2,6 +2,8 @@
   "io.github.professorshroom.PlutoPriceUpdater": {
     "repository": "ProfessorShroom/PlutoPriceUpdater",
     "asset": "PlutoPriceUpdater.flatpak",
-    "file": "PlutoPriceUpdater"
+    "file": "PlutoPriceUpdater",
+    "description": "A C# based GUI/CLI TCG collection manager that gets prices from TCGPlayer and Cardmarket based on spreadsheet contents for collection value purposes in GBP (£), EUR (€) or USD ($).",
+    "page": "https://professorshroom.com/projects/PlutoPrice_Updater/"
   }
 }

@@ -377,9 +377,13 @@ def main():
 
     write(os.path.join(site, f"{REMOTE}.flatpakrepo"), repo_file(url, key))
     cards = []
+    listing = []
     for app_id in sorted(branches, key=lambda a: appstream.get(a, {}).get("name", a).lower()):
-        info = appstream.get(app_id, {"name": app_id, "summary": "", "developer": "", "homepage": ""})
-        file = registry.get(app_id, {}).get("file", app_id.rsplit(".", 1)[-1])
+        info = dict(appstream.get(app_id, {"name": app_id, "summary": "", "developer": "", "homepage": ""}))
+        entry = registry.get(app_id, {})
+        file = entry.get("file", app_id.rsplit(".", 1)[-1])
+        site_summary = entry.get("description") or info["summary"]
+        site_page = entry.get("page") or info["homepage"]
         icon = ostree_cat(repo, f"appstream2/{ARCH}", f"/icons/128x128/{app_id}.png")
         if icon:
             with open(os.path.join(site, "icons", f"{app_id}.png"), "wb") as out:
@@ -389,11 +393,30 @@ def main():
             if branch in versions:
                 write(os.path.join(site, f"{file}{suffix}.flatpakref"), ref_file(url, key, app_id, branch, info))
         write(os.path.join(site, f"{file}.flatpakrepo"), repo_file(url, key))
-        cards.append(app_card(url, app_id, file, info, versions))
+        cards.append(app_card(url, app_id, file, dict(info, summary=site_summary, homepage=site_page), versions))
+        listing.append({
+            "id": app_id,
+            "name": info["name"],
+            "summary": site_summary,
+            "developer": info["developer"],
+            "homepage": site_page,
+            "icon": f"{url}icons/{app_id}.png" if icon else "",
+            "release": versions.get("master", ""),
+            "beta": versions.get("beta", ""),
+            "flatpakref": f"{url}{file}.flatpakref" if "master" in versions else "",
+            "betaFlatpakref": f"{url}{file}-beta.flatpakref" if "beta" in versions else "",
+        })
 
     if not cards:
         cards.append('\n      <article class="card app"><p class="summary">No apps have been published yet.</p></article>')
     write(os.path.join(site, "index.html"), index_page(url, cards, fingerprint))
+    write(os.path.join(site, "index.json"), json.dumps({
+        "url": url,
+        "remote": REMOTE,
+        "flatpakrepo": f"{url}{REMOTE}.flatpakrepo",
+        "fingerprint": fingerprint,
+        "apps": listing,
+    }, indent=2) + "\n")
 
 
 if __name__ == "__main__":

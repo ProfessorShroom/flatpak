@@ -25,7 +25,7 @@ All publishes share one concurrency group, so two apps releasing at once can't o
 
 ## Adding an app
 
-1. Add it to `apps.json`: its app ID, the GitHub repository that releases it, the name of the `.flatpak` asset on its releases, and the file name to use for its `.flatpakref`.
+1. Add it to `apps.json`: its app ID, the GitHub repository that releases it, the name of the `.flatpak` asset on its releases, and the file name to use for its `.flatpakref`. Optionally add a `description`, a longer text for the website's app card, and a `page`, the app's page on professorshroom.com that the card links to (otherwise it links to the AppStream homepage). Without one, the card uses the app's AppStream summary, which software centres also show and which should stay short.
 2. In the app's release workflow, build the bundle with `--repo-url=https://flatpak.professorshroom.com/repo/` and `--gpg-keys` pointing at a copy of `keys/professorshroom-flatpak.gpg`, attach it to the release, then dispatch `publish` here with a ProfessorShroom app token scoped to this repository.
 3. Give the app a 128×128 icon and AppStream metadata, so it shows properly on the site and in software centres.
 
