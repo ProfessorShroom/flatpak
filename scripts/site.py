@@ -392,7 +392,6 @@ def main():
         for branch, suffix in (("master", ""), ("beta", "-beta")):
             if branch in versions:
                 write(os.path.join(site, f"{file}{suffix}.flatpakref"), ref_file(url, key, app_id, branch, info))
-        write(os.path.join(site, f"{file}.flatpakrepo"), repo_file(url, key))
         cards.append(app_card(url, app_id, file, dict(info, summary=site_summary, homepage=site_page), versions))
         listing.append({
             "id": app_id,
