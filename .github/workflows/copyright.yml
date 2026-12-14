@@ -1,0 +1,45 @@
+name: Update Copyright Year
+
+on:
+  schedule:
+    - cron: '0 2 1 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-copyright:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.appToken.outputs.token }}
+
+      - name: Update copyright year in README.md and scripts
+        run: |
+          CURRENT_YEAR=$(date +%Y)
+          if [ "$CURRENT_YEAR" = "2026" ]; then RANGE="2026"; else RANGE="2026-$CURRENT_YEAR"; fi
+          PATTERN="s/Copyright © Charlie Howard 2026(-[0-9]{4})?/Copyright © Charlie Howard $RANGE/g"
+          sed -i -E "$PATTERN" README.md
+          find scripts -type f \( -name "*.py" -o -name "*.sh" \) -print0 | xargs -0 -r sed -i -E "$PATTERN"
+
+      - name: Commit and push changes
+        env:
+          GH_TOKEN: ${{ steps.appToken.outputs.token }}
+        run: |
+          slug="${{ steps.appToken.outputs.app-slug }}"
+          botId="$(gh api "/users/${slug}[bot]" --jq .id)"
+          git config user.name "${slug}[bot]"
+          git config user.email "${botId}+${slug}[bot]@users.noreply.github.com"
+          git add -u
+          git diff --staged --quiet || (git commit -m "Update copyright year range to $(date +%Y)" && git push)
