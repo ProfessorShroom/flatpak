@@ -136,6 +136,8 @@ STYLE = """
   --text-light: #e4e4f2;
   --theme: #4a11a7;
   --hover: #b400e0;
+  --accent: #c9a6ff;
+  --link-hover: #d9c2ff;
   --card: rgba(255, 255, 255, 0.05);
   --code: rgba(0, 0, 0, 0.35);
   --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
@@ -145,18 +147,20 @@ html { color-scheme: light; }
 body {
   margin: 0;
   min-height: 100vh;
-  padding-bottom: 70px;
+  display: flex;
+  flex-direction: column;
   color: var(--text);
-  background: linear-gradient(135deg, rgb(30, 200, 255) 0%, rgb(140, 0, 255) 100%);
+  background: linear-gradient(135deg, rgb(24, 92, 170) 0%, rgb(74, 22, 140) 100%);
   background-attachment: fixed;
   font: 400 17px/1.7 "Inter", "Ubuntu", sans-serif;
 }
 h1, h2, h3 { font-family: "Ubuntu", sans-serif; color: var(--text); line-height: 1.2; }
 a { color: var(--text); }
-a:hover { color: var(--theme); }
+a:hover { color: var(--link-hover); }
 code { font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 87.5%; }
 .container { width: 80vw; max-width: 900px; margin: 0 auto; }
-.navbar { background: linear-gradient(135deg, rgb(10, 200, 255) 0%, rgb(110, 0, 255) 100%); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); position: sticky; top: 0; z-index: 10; }
+main.container { padding-bottom: 3rem; }
+.navbar { background: linear-gradient(135deg, rgb(20, 122, 205) 0%, rgb(98, 28, 190) 100%); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); position: sticky; top: 0; z-index: 10; }
 .navbar .container { width: 80vw; max-width: 1600px; min-height: 64px; margin: 0 auto; padding: 0 15px; display: flex; align-items: center; flex-wrap: nowrap; }
 .brand { display: flex; align-items: center; gap: 0.6rem; margin-right: 1rem; padding: 5px 0; font-family: "Ubuntu", sans-serif; font-size: 1.3rem; line-height: 1.7; font-weight: 700; letter-spacing: 0.02em; color: var(--text); text-decoration: none; white-space: nowrap; }
 .brand img { display: block; width: 40px; height: 40px; }
@@ -168,13 +172,14 @@ code { font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", 
 .nav { display: flex; gap: 4px; flex-wrap: nowrap; align-items: center; margin-left: auto; }
 .nav a { display: block; white-space: nowrap; color: var(--text); text-decoration: none; font-size: 16px; font-weight: 500; line-height: 1.7; padding: 0.5rem 0.85rem; border-radius: 8px; transition: background 0.2s ease; }
 .nav a:hover, .nav a.active { color: var(--text); background: rgba(0, 0, 0, 0.2); }
-.search-link svg { width: 1rem; height: 1rem; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-icon { font-size: 1.1rem !important; line-height: 1.5 !important; }
+.search-link svg, .nav-icon svg { width: 1rem; height: 1rem; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-toggle { display: none; margin-left: auto; width: 40px; height: 42px; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .nav-toggle span { display: block; width: 22px; height: 2px; margin: 5px 0; background: #fff; border-radius: 1px; }
-.hero { display: flex; align-items: flex-start; gap: 16px; padding: 48px 0 0; }
+.hero { display: flex; align-items: flex-start; gap: 16px; padding: 64px 0 0; }
 .hero-text { flex: 1; }
 .hero h1 { font-size: 2.5rem; font-weight: 500; line-height: 1.2; margin: 0 0 0.5rem; }
-.hero h1 .name { color: var(--theme); }
+.hero h1 .name { color: var(--accent); }
 .hero p { margin: 0 0 1rem; color: var(--text); }
 .hero p .lead { font-size: 1.15rem; }
 .hero code { background: var(--code); padding: 1px 7px; border-radius: 6px; }
@@ -199,29 +204,24 @@ h2 { font-weight: 300; font-size: 2rem; margin: 16px 0 16px; }
 .button-light { background: rgba(255, 255, 255, 0.18); }
 .button-light:hover { background: rgba(255, 255, 255, 0.28); }
 .app-link { color: inherit; text-decoration: none; }
-.app-link:hover { color: inherit; }
+.app-link:hover { color: var(--link-hover); }
 .app-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 14px; }
 .app .buttons, .app details, .app .pill { position: relative; z-index: 2; }
 details { margin-top: 0; }
 summary { cursor: pointer; font-size: 0.9rem; color: var(--text-light); }
 summary:hover { color: var(--text); }
-.command { display: flex; align-items: center; gap: 0.4rem 0.75rem; background: var(--code); border-radius: 8px; padding: 0.5rem 0.6rem 0.6rem 0.9rem; margin-top: 10px; }
-.command-label { font-size: 0.8rem; color: var(--text-light); flex: none; width: 56px; }
-.command code { flex: 1; font-size: 0.82rem; line-height: 1.7; color: #fff; word-break: break-all; }
-.copy { flex: none; background: rgba(255, 255, 255, 0.15); color: #fff; border: 0; border-radius: 6px; padding: 0.2rem 0.75rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.command { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; background: var(--code); border-radius: 8px; padding: 0.5rem 0.6rem 0.6rem 0.9rem; margin-top: 10px; }
+.command-label { font-size: 0.8rem; color: var(--text-light); flex: 1; order: 1; }
+.command code { flex-basis: 100%; order: 2; font-size: 0.82rem; line-height: 1.7; color: #fff; word-break: break-all; }
+.copy { flex: none; order: 1; background: rgba(255, 255, 255, 0.15); color: #fff; border: 0; border-radius: 6px; padding: 0.2rem 0.75rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
 .copy:hover { background: var(--theme); }
 .note { font-size: 0.85rem; color: var(--text-light); margin: 10px 0 0; }
 .note code { font-size: 0.8rem; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .steps h3 { margin: 0 0 0.4rem; font-size: 1.15rem; font-weight: 300; }
 .steps p { margin: 0; font-size: 0.95rem; }
-.steps .command { flex-wrap: wrap; margin-top: 10px; }
-.steps .command code { flex-basis: 100%; order: 2; }
-.steps .command .command-label { order: 1; flex: 1; width: auto; }
-.steps .command .copy { order: 1; }
-footer { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 0.8rem; text-align: center; padding: 9px 16px 8px; line-height: 1.6; }
+footer { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.25); font-size: 0.8rem; text-align: center; padding: 1.25rem 16px; line-height: 1.7; }
 footer a { color: #fff; }
-footer a:hover { color: var(--theme); }
 .fingerprint { font-family: ui-monospace, "Ubuntu Mono", monospace; word-break: break-all; }
 #colour-mode-toggle { background: transparent; border: 0; color: var(--text); padding: 0.5rem 0.85rem; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; height: 42px; transition: background 0.2s ease; }
 #colour-mode-toggle:hover { background: rgba(0, 0, 0, 0.2); }
@@ -232,11 +232,9 @@ html.mode-dark .mode-icon-dark { display: inline; }
 html.mode-dark { color-scheme: dark; }
 html.mode-dark body { background: #1c1c1d; }
 html.mode-dark .card { background: #212529; border: 1px solid rgba(255, 255, 255, 0.05); }
-html.mode-dark a:hover, html.mode-dark footer a:hover { color: var(--hover); }
-html.mode-dark .hero h1 .name { color: #a06bff; }
-html.mode-dark .app-link:hover { color: inherit; }
 @media (max-width: 575.98px) {
   .navbar .container { flex-wrap: wrap; width: auto; padding: 0 16px; }
+  .social { display: none; }
   .nav-toggle { display: block; }
   .nav { display: none; width: 100%; flex-direction: column; align-items: flex-end; padding: 0 0 12px; }
   .navbar.open .nav { display: flex; }
@@ -244,13 +242,10 @@ html.mode-dark .app-link:hover { color: inherit; }
 @media (max-width: 575.98px) {
   .container { width: auto; margin: 0 15px; }
   .hero { flex-direction: column-reverse; align-items: center; gap: 0; }
-  .hero-logo { width: 100%; height: auto; }
+  .hero-logo { width: 150px; height: 150px; }
   .app { flex-direction: column; align-items: stretch; gap: 0; }
   .app-text { width: 100%; }
   .app-icon { width: 100%; height: auto; max-height: 12rem; }
-  .command { flex-wrap: wrap; }
-  .command code { flex-basis: 100%; order: 2; }
-  .command-label { flex: 1; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app, .button { transition: none; }
@@ -287,6 +282,8 @@ MODE_SCRIPT = """
 """
 
 SEARCH_LINK = """<a class="search-link" href="https://professorshroom.com/" title="Search professorshroom.com">ctrl k <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></a>"""
+
+GALLERY_LINK = """<a class="nav-icon" href="https://professorshroom.com/gallery/" title="Gallery" aria-label="Gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></svg></a>"""
 
 MODE_BUTTON = """<button id="colour-mode-toggle" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false"><svg class="mode-icon-colour" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><svg class="mode-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><circle cx="8.5" cy="10.5" r="1"/><circle cx="12.5" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></button>"""
 
@@ -329,7 +326,7 @@ def social_links():
     return "".join(links)
 
 
-NAV = [("Home", ""), ("Projects", "projects/"), ("Guides", "guides/"), ("Posts", "posts/"), ("Gallery", "gallery/"), ("Links", "links/")]
+NAV = [("Home", ""), ("Projects", "projects/"), ("Guides", "guides/"), ("Posts", "posts/"), ("Links", "links/")]
 
 
 def index_page(url, cards, fingerprint):
@@ -337,7 +334,7 @@ def index_page(url, cards, fingerprint):
     years = "2026" if year == 2026 else f"2026-{year}"
     add = command_block("Add", f"flatpak remote-add --user --if-not-exists {REMOTE} {url}{REMOTE}.flatpakrepo")
     update = command_block("Update", "flatpak update")
-    nav = "".join(f'<a href="{HOMEPAGE}{path}">{name}</a>' for name, path in NAV) + '<a class="active" href="./">Flatpak</a>' + SEARCH_LINK + MODE_BUTTON
+    nav = "".join(f'<a href="{HOMEPAGE}{path}">{name}</a>' for name, path in NAV) + '<a class="active" href="./">Flatpak</a>' + SEARCH_LINK + GALLERY_LINK + MODE_BUTTON
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
