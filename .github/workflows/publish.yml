@@ -11,6 +11,10 @@ on:
       tag:
         description: "Release tag to publish, e.g. v5.5.0.0"
         required: false
+      replace_newer:
+        description: "Publish even if the branch has a newer version, to replace a release that was withdrawn"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -100,6 +104,8 @@ jobs:
           echo "GPG_KEY=$KEY" >> "$GITHUB_ENV"
 
       - name: Build the repository and site
+        env:
+          REPLACE_NEWER: ${{ inputs.replace_newer && '1' || '' }}
         run: |
           if [ -n "$APP" ]; then
             bash scripts/publish.sh "$SITE_URL" site "$APP" "$TAG" "$RUNNER_TEMP/app.flatpak"

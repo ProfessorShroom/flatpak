@@ -69,8 +69,11 @@ if [ -n "$APP_ID" ]; then
   case "$VERSION" in *b*) BRANCH=beta ;; *) BRANCH=master ;; esac
   current="${VERSIONS["$APP_ID $BRANCH"]:-}"
   if [ -n "$current" ] && newer "$current" "$VERSION"; then
-    echo "::error::$APP_ID $BRANCH already has $current, which is newer than $VERSION. Nothing was changed."
-    exit 1
+    if [ -z "${REPLACE_NEWER:-}" ]; then
+      echo "::error::$APP_ID $BRANCH already has $current, which is newer than $VERSION. Nothing was changed."
+      exit 1
+    fi
+    echo "::warning::Replacing $APP_ID $BRANCH $current with the older $VERSION."
   fi
 
   echo "Importing $APP_ID $VERSION into the $BRANCH branch"
@@ -79,7 +82,7 @@ if [ -n "$APP_ID" ]; then
 
   if [ "$BRANCH" = master ]; then
     beta="${VERSIONS["$APP_ID beta"]:-}"
-    if [ -z "$beta" ] || ! newer "$beta" "$VERSION"; then
+    if [ -z "$beta" ] || ! newer "$beta" "$VERSION" || { [ -n "${REPLACE_NEWER:-}" ] && [ "$beta" = "$current" ]; }; then
       echo "The beta branch gets $VERSION too (it had ${beta:-nothing})"
       flatpak build-commit-from "${SIGN[@]}" --no-update-summary --src-ref="$(ref "$APP_ID" master)" "$REPO" "$(ref "$APP_ID" beta)"
       VERSIONS["$APP_ID beta"]="$VERSION"
